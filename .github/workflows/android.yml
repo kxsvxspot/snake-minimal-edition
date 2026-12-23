@@ -25,11 +25,20 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
-      - name: Pruebas unitarias y APK debug
-        run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
+      - name: Pruebas unitarias
+        run: gradle :app:testDebugUnitTest --stacktrace
 
+      - name: Compilar APK
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Renombrar APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Snake-Minimal-Edition.apk
+
+      # archive: false publica el .apk tal cual, sin meterlo en un ZIP.
       - uses: actions/upload-artifact@v7
         with:
-          name: snake-minimal-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: dist/Snake-Minimal-Edition.apk
+          archive: false
           if-no-files-found: error

@@ -1,39 +1,47 @@
 package com.snakeminimal.edition.ui.menu
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.snakeminimal.edition.R
 import com.snakeminimal.edition.domain.ControlScheme
-import com.snakeminimal.edition.domain.ThemeOption
 import com.snakeminimal.edition.domain.UserData
+import com.snakeminimal.edition.ui.i18n.tr
 
 @Composable
 fun MenuScreen(
     userData: UserData,
     onPlay: () -> Unit,
-    onThemeChange: (ThemeOption) -> Unit,
-    onControlsChange: (ControlScheme) -> Unit,
+    onShop: () -> Unit,
+    onSettings: () -> Unit,
 ) {
+    val account = userData.account
+    val progress = account.progress
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             modifier = Modifier
@@ -42,81 +50,109 @@ fun MenuScreen(
                 .fillMaxWidth()
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            Wallet(account.coins, Modifier.align(Alignment.End))
+
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = stringResource(R.string.title),
+                    text = tr(R.string.title),
                     color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 56.sp,
+                    fontSize = 52.sp,
                     fontWeight = FontWeight.Light,
-                    letterSpacing = 14.sp,
+                    letterSpacing = 12.sp,
                 )
                 Text(
-                    text = stringResource(R.string.subtitle),
+                    text = tr(R.string.subtitle),
                     color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.labelLarge,
                     letterSpacing = 5.sp,
                 )
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Stat(stringResource(R.string.best), userData.progress.bestScore)
-                Stat(stringResource(R.string.max_level), userData.progress.bestLevel)
-                Stat(stringResource(R.string.games), userData.progress.gamesPlayed)
+            Button(onClick = onPlay, modifier = Modifier.fillMaxWidth().height(60.dp)) {
+                Text(tr(R.string.play).uppercase(), style = MaterialTheme.typography.titleMedium)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(onClick = onShop, modifier = Modifier.weight(1f).height(52.dp)) {
+                    Text(tr(R.string.shop))
+                }
+                OutlinedButton(onClick = onSettings, modifier = Modifier.weight(1f).height(52.dp)) {
+                    Text(tr(R.string.settings))
+                }
             }
 
-            Spacer(Modifier.height(4.dp))
-
-            Button(onClick = onPlay, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                Text(stringResource(R.string.play), style = MaterialTheme.typography.titleMedium)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    tr(R.string.statistics).uppercase(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    Stat(tr(R.string.best), progress.bestScore, Modifier.weight(1f))
+                    Stat(tr(R.string.max_level), progress.bestLevel, Modifier.weight(1f))
+                    Stat(tr(R.string.games), progress.gamesPlayed, Modifier.weight(1f))
+                }
+                Row(Modifier.fillMaxWidth()) {
+                    Stat(tr(R.string.food_eaten), progress.totalFood, Modifier.weight(1f))
+                    Stat(tr(R.string.wins), progress.gamesWon, Modifier.weight(1f))
+                    Stat(tr(R.string.coins_earned), progress.coinsEarned, Modifier.weight(1f))
+                }
             }
-
-            Selector(
-                title = stringResource(R.string.theme),
-                options = ThemeOption.entries,
-                selected = userData.theme,
-                label = { themeLabel(it) },
-                onSelect = onThemeChange,
-            )
-            Selector(
-                title = stringResource(R.string.controls),
-                options = ControlScheme.entries,
-                selected = userData.controls,
-                label = { controlLabel(it) },
-                onSelect = onControlsChange,
-            )
         }
     }
 }
 
+/** Saldo de monedas. */
 @Composable
-fun Stat(label: String, value: Int) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+fun Wallet(coins: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Canvas(Modifier.size(16.dp)) {
+            drawCircle(Color(0xFFE5B53B))
+            drawCircle(Color(0xFFFFE08A), radius = size.minDimension * 0.27f)
+        }
+        Text(
+            "$coins ${tr(R.string.coins)}",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}
+
+@Composable
+fun Stat(label: String, value: Int, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value.toString(),
             color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.titleLarge,
         )
         Text(
             text = label.uppercase(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelSmall,
+            textAlign = TextAlign.Center,
         )
     }
 }
 
 @Composable
-private fun themeLabel(theme: ThemeOption): String = stringResource(
-    when (theme) {
-        ThemeOption.LIGHT -> R.string.theme_light
-        ThemeOption.DARK -> R.string.theme_dark
-        ThemeOption.BURGUNDY -> R.string.theme_burgundy
-    },
-)
-
-@Composable
-fun controlLabel(controls: ControlScheme): String = stringResource(
+fun controlLabel(controls: ControlScheme): String = tr(
     when (controls) {
         ControlScheme.JOYSTICK -> R.string.control_joystick
         ControlScheme.ARROWS -> R.string.control_arrows

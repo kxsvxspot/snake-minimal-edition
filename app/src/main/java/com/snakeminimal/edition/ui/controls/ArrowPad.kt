@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -29,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.snakeminimal.edition.R
 import com.snakeminimal.edition.domain.Direction
+import com.snakeminimal.edition.ui.i18n.tr
 
 @Composable
 fun ArrowPad(onDirection: (Direction) -> Unit, modifier: Modifier = Modifier) {
@@ -56,7 +56,7 @@ private fun ArrowButton(direction: Direction, onDirection: (Direction) -> Unit) 
         Direction.DOWN -> R.string.down to 180f
         Direction.LEFT -> R.string.left to 270f
     }
-    val description = stringResource(label)
+    val description = tr(label)
 
     Box(
         Modifier

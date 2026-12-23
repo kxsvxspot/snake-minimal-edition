@@ -1,35 +1,40 @@
-# Snake Minimal Edition
+# Snake Minimal Edition 2.0
 
-Kotlin + Jetpack Compose. Etapa 1 (v0.1.0).
+Kotlin + Jetpack Compose. `applicationId`: `com.snakeminimal.edition` · versión 2.0.0 (2) · Android 8.0+.
 
-## Obtener el APK
-1. Crea un repositorio en GitHub y sube el **contenido** de este proyecto a la raíz
-   (incluida la carpeta oculta `.github`).
-2. Pestaña **Actions** → **Android APK** (se ejecuta con cada push, o con *Run workflow*).
-3. Al terminar, descarga el artefacto `snake-minimal-debug-apk`, descomprímelo e instala
-   `app-debug.apk` (permite "instalar apps desconocidas").
+## Compilar con GitHub Actions
+1. Sube el **contenido** del ZIP a la raíz del repositorio (incluida `.github`).
+2. **Actions → Android APK** se ejecuta con cada push, o con *Run workflow*.
+3. Descarga el artefacto **Snake-Minimal-Edition.apk** (es el APK directo) e instálalo.
 
-Desde el teléfono: sube el ZIP al repositorio (*Add file → Upload files*), abre un
-Codespace (*Code → Codespaces*) y ejecuta:
+Para reemplazar la versión 1 desde el teléfono: sube `snake-minimal-edition.zip` al repositorio,
+abre un Codespace (*Code → Codespaces*) y ejecuta:
 
     unzip -o snake-minimal-edition.zip && rm snake-minimal-edition.zip
-    git add -A && git commit -m "Etapa 1" && git push
+    git add -A && git commit -m "Version 2.0" && git push
 
-El APK debug se firma con una clave temporal de cada máquina: para instalar una
-compilación nueva quizá tengas que desinstalar la anterior (se pierde el progreso).
-La firma estable queda para una etapa posterior.
+**Instalación:** si tienes instalada la versión 1, desinstálala una vez (tenía otra firma).
+Desde la 2.0 la firma de pruebas es fija (`app/debug.keystore`) y se puede actualizar sin
+perder datos. Esa clave es pública para quien vea el repositorio: no la uses para publicar.
+
+## Compilar en local
+JDK 17+, Android SDK 37 y Gradle 9.6.0:
+
+    ./gradlew :app:testDebugUnitTest :app:assembleDebug
+
+APK: `app/build/outputs/apk/debug/app-debug.apk` (el workflow lo renombra).
 
 ## Arquitectura
-- `domain/`: reglas puras, sin Android, con pruebas unitarias.
-- `data/`: persistencia con DataStore.
-- `ui/`: Compose, ViewModels, temas y controles.
+- `domain/`: motor, economía, tienda y modelos. Sin Android, con pruebas.
+- `data/`: DataStore.
+- `ui/`: `menu`, `game`, `controls`, `shop`, `settings`, `i18n`, `theme`.
 
-## Requisitos para compilar en local
-JDK 17+, Android SDK 37, Android Studio compatible con AGP 9.5.
+## Economía
+- 1 moneda por comida.
+- Premio al terminar (perder o ganar) con 5 comidas o más: 5 + 2 por nivel extra, máx. 25.
+- 50 extra por llenar el tablero. Máximo 150 por partida.
+- Abandonar o reiniciar conserva lo comido, sin premio final.
+- Cada partida tiene un recibo: repetir el guardado no paga dos veces.
 
 ## Versiones
-AGP 9.5.3 · Gradle 9.6.0 · Kotlin 2.4.21 · Compose BOM 2026.09.00 · minSdk 26
-
-## Se guarda
-Tema, tipo de control, récord, nivel máximo, partidas jugadas y comida total.
-Una partida a medias no se restaura si Android cierra la app.
+AGP 9.5.3 · Gradle 9.6.0 · Kotlin 2.4.21 · Compose BOM 2026.09.00

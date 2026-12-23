@@ -8,6 +8,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.snakeminimal.edition.SnakeApplication
 import com.snakeminimal.edition.domain.ControlScheme
+import com.snakeminimal.edition.domain.GraphicsQuality
+import com.snakeminimal.edition.domain.ItemCategory
+import com.snakeminimal.edition.domain.Language
 import com.snakeminimal.edition.domain.ThemeOption
 import com.snakeminimal.edition.domain.UserData
 import com.snakeminimal.edition.domain.UserDataRepository
@@ -28,6 +31,27 @@ class AppViewModel(private val repository: UserDataRepository) : ViewModel() {
 
     fun setControls(controls: ControlScheme) {
         viewModelScope.launch { repository.setControls(controls) }
+    }
+
+    fun setLanguage(language: Language) {
+        viewModelScope.launch { repository.setLanguage(language) }
+    }
+
+    fun setQuality(quality: GraphicsQuality) {
+        viewModelScope.launch { repository.setQuality(quality) }
+    }
+
+    /** El resultado se refleja en userData; la tienda ya impide compras inválidas. */
+    fun purchase(itemId: String) {
+        viewModelScope.launch { repository.purchase(itemId) }
+    }
+
+    fun equip(itemId: String) {
+        viewModelScope.launch { repository.equip(itemId) }
+    }
+
+    fun unequip(category: ItemCategory) {
+        viewModelScope.launch { repository.unequip(category) }
     }
 
     companion object {
